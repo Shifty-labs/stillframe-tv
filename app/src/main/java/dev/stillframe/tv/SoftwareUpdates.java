@@ -172,7 +172,7 @@ final class SoftwareUpdates {
         if(onMain&&dialog!=null&&dialog.isShowing())show();
     }
     private void install(){
-        if(!host.getPackageManager().canRequestPackageInstalls()){
+        if(Build.VERSION.SDK_INT>=26 && !host.getPackageManager().canRequestPackageInstalls()){
             try{
                 toast("Allow StillFrame to install apps, then return and select Install again.");
                 host.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+pkg)));

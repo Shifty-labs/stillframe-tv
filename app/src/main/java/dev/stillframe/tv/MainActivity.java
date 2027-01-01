@@ -241,6 +241,7 @@ public class MainActivity extends Activity {
             for (JSONObject item : items) apps.put(item);
             JSONObject payload = new JSONObject();
             payload.put("apps", apps);
+            payload.put("fireTV", isFireTV());
             payload.put("supportsVideoWallpapers",BuildConfig.HAS_VIDEO_WALLPAPERS);
             payload.put("importedWallpapers", getImportedMetadata());
             String saved = getPreferences(MODE_PRIVATE).getString("ui", "{}");
@@ -249,6 +250,22 @@ public class MainActivity extends Activity {
             if (web != null) web.evaluateJavascript("window.bootNative(" + payload + ")", null);
         } catch (Exception e) {
             Toast.makeText(this, "Couldn't load the TV app list", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private boolean isFireTV() {
+        return getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")
+                || ("Amazon".equalsIgnoreCase(Build.MANUFACTURER) && Build.MODEL.startsWith("AFT"));
+    }
+
+    private void openFireSettings() {
+        // The generic Android settings intent can return to Amazon Home.
+        Intent settings = new Intent("amazon.intent.action.MAINSETTINGS")
+                .setClassName("com.amazon.tv.launcher", "com.amazon.tv.launcher.ui.MainSettingsActivity");
+        try {
+            startActivity(settings);
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            Toast.makeText(this, "Open Settings from the gear on Amazon Home.", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -432,6 +449,10 @@ public class MainActivity extends Activity {
         /** Open the TV's own Android settings, not StillFrame's display preferences. */
         @JavascriptInterface public void openAndroidSettings() {
             runOnUiThread(() -> {
+                if (isFireTV()) {
+                    openFireSettings();
+                    return;
+                }
                 // Prefer the real Android TV Settings package on this Sharp model.
                 // Never assume a private internal Activity class name.
                 try {

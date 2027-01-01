@@ -87,7 +87,7 @@ final class UpdatePanel extends Dialog {
         block.addView(text(label,14,MUTED),-1,px(23));
         TextView number=text(value,22,color);
         number.setSingleLine(true);
-        number.setAutoSizeTextTypeUniformWithConfiguration(px(12),px(22),1,TypedValue.COMPLEX_UNIT_PX);
+        if(android.os.Build.VERSION.SDK_INT>=26) number.setAutoSizeTextTypeUniformWithConfiguration(px(12),px(22),1,TypedValue.COMPLEX_UNIT_PX);
         block.addView(number,-1,px(32));
         row.addView(block,new LinearLayout.LayoutParams(0,-1,1));
     }
@@ -139,7 +139,7 @@ final class UpdatePanel extends Dialog {
         b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         b.setGravity(Gravity.CENTER);
         b.setSingleLine(true);
-        b.setAutoSizeTextTypeUniformWithConfiguration(px(11),px(16),1,TypedValue.COMPLEX_UNIT_PX);
+        if(android.os.Build.VERSION.SDK_INT>=26) b.setAutoSizeTextTypeUniformWithConfiguration(px(11),px(16),1,TypedValue.COMPLEX_UNIT_PX);
         b.setPadding(px(8),0,px(8),0);
         b.setBackground(shape(primary?0xff1c464b:0xff1b3046,primary?0xff538e8b:0xff354d65,14));
         b.setTextColor(primary?MINT:WHITE);

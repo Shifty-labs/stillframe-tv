@@ -1,6 +1,8 @@
 # Setup and recovery
 
-Download the **Full** or **Lite** APK from [GitHub Releases](https://github.com/Shifty-labs/stillframe-tv/releases/latest). Both require Android TV / Google TV with Android 8.0 or newer. Do not download the Source code ZIP if you only want to install the app.
+Download the **Full** or **Lite** APK from [GitHub Releases](https://github.com/Shifty-labs/stillframe-tv/releases/latest). Lite requires Android 7.1 or newer. Full requires Android 8.0 or newer. Do not download the Source code ZIP if you only want to install the app.
+
+**Fire TV Stick owners** · Follow the [Fire TV installation and optional Home button guide](FIRE-TV.md). On Fire OS 6, choose Lite (code `1408837`).
 
 ## Install with Downloader
 
