@@ -11,8 +11,8 @@ android {
         applicationId 'dev.stillframe.tv'
         minSdk 26
         targetSdk 34
-        versionCode 38
-        versionName "0.33.1"
+        versionCode 39
+        versionName "0.33.2"
     }
     flavorDimensions 'edition'
     productFlavors {

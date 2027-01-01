@@ -56,7 +56,7 @@ Choose **Install** to download a release. If Android asks, allow StillFrame to i
 
 ## Status
 
-Experimental development version **0.33.1**. The preceding Full implementation was tested on NVIDIA Shield with Android 11. Full and Lite have launched in an Android TV emulator. Lite 0.26 was also tested on a Sharp AQUOS running Android 14, including app launch, Home and user-reported standby/wake. The release-signed packages need wider device testing.
+Experimental development version **0.33.2**. The preceding Full implementation was tested on NVIDIA Shield with Android 11. Full and Lite have launched in an Android TV emulator. Lite 0.26 was also tested on a Sharp AQUOS running Android 14, including app launch, Home and user-reported standby/wake. The release-signed packages need wider device testing.
 
 The shareable source includes original CSS gradients instead of the personal installation's stock-photo collection. Use **Appearance → Download nature wallpapers** for three optional licensed photos, or import your own images through Appearance → Wallpaper gallery. Photos download only when requested and work offline afterwards. Both editions now request Internet permission; Lite still contains no video or Overflight implementation. See [nature photo credits](docs/NATURE-WALLPAPERS.md). Third-party icon packs, plugin APKs, aerial videos and account data are not bundled.
 

@@ -15,7 +15,9 @@ final class UpdateFeed {
         edition=context.getPackageName().endsWith(".lite")?"lite":"full";
     }
     byte[] metadata() throws Exception {
-        return get("latest/download/"+edition+".json",16384);
+        // Avoid stale redirects to the previous GitHub release after publishing.
+        long minute=System.currentTimeMillis()/60000L;
+        return get("latest/download/"+edition+".json?check="+minute,16384);
     }
     byte[] apk(String version) throws Exception {
         return get("download/v"+version+"/stillframe-"+edition+"-"+version+".apk",64*1024*1024);
