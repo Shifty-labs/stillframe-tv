@@ -2,6 +2,8 @@
 
 A calm Android TV Home launcher with a clock, favourite apps, configurable layouts and remote-first settings. Projectivy Launcher is not required.
 
+**Installing on a TV?** Open **Downloader by AFTVnews**, enter **`6217418`** for **Full** and select **Go**. [Step-by-step TV instructions](docs/SETUP.md#install-with-downloader) · [Download Lite](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-lite.apk)
+
 <a href="https://buymeacoffee.com/shiftylabs"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Shifty Labs a coffee" width="217" height="60"></a>
 
 *Enjoying StillFrame? Coffee support is optional, and downloads remain free.*

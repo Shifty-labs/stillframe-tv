@@ -2,6 +2,19 @@
 
 Download the **Full** or **Lite** APK from [GitHub Releases](https://github.com/Shifty-labs/stillframe-tv/releases/latest). Both require Android TV / Google TV with Android 8.0 or newer. Do not download the Source code ZIP if you only want to install the app.
 
+## Install with Downloader
+
+On an NVIDIA SHIELD or another compatible Android TV or Google TV device, you can install StillFrame directly with your remote.
+
+1. Open the Play Store on the TV and search for **Downloader by AFTVnews**. Install and open it. If it is unavailable, use the file manager instructions below.
+2. In Downloader’s Home tab, select the address field. Enter **`6217418`** for **Full** (photos and video wallpapers) and select **Go**. [Check the Full destination](https://aftv.news/6217418+). For **Lite** (photos only), use the [Lite APK](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-lite.apk) with the file manager method below.
+3. Wait for the redirect to the **Shifty-labs/stillframe-tv** GitHub release. If an advert appears, ignore its download buttons.
+4. Open the downloaded APK. If prompted, choose **Settings**, allow **Install unknown apps** for **Downloader**, then return to Downloader and reopen the APK under **Files** if needed.
+5. Select **Install**, then **Open**. You can turn off Downloader’s install permission afterwards.
+6. Test the remote and launch a favourite app. Installing StillFrame leaves your existing Home app in place. See [Home and recovery](#home-and-recovery) before changing it.
+
+For future updates, open **StillFrame → Settings → Software updates → Check now**. Keep the same edition to retain your settings.
+
 ## Install with a file manager
 
 1. Transfer the APK to the TV using a USB drive or your preferred file-transfer app.
