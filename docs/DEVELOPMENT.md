@@ -18,3 +18,11 @@ Keep SDK paths, local media, signing keys and build outputs out of Git. GitHub A
 Packaging validation compiles both variants and checks Lite's manifest/DEX/assets for absence of video and provider code. Device validation should cover remote navigation, Home/Back, persistence, photo imports, icon packs, optional VPN setup and Full's video lifecycle/failure fallback.
 
 App brand glow uses CSS borders and static shadows on focused/hovered app tiles, with no Rive dependency or continuous pulse. AppAccent samples a 24×24 original Android icon once per app per activity; the UI uses curated colours for known brands and validates sampled RGB values before use. The Appearance preference defaults on for existing installs and persists an explicit off selection.
+
+## Publishing a stable update
+
+Increase versionCode and versionName. Build and sign both release variants with the original public key. Put the files in a clean directory named as stillframe-full-X.Y.Z.apk and stillframe-lite-X.Y.Z.apk. With Android build tools on PATH, run:
+
+    python3 scripts/release-feed.py DIRECTORY X.Y.Z "Short release notes"
+
+Attach both APKs and the generated full.json and lite.json to the same stable GitHub release tagged vX.Y.Z. Set it as latest only after uploading all four assets. Test both /releases/latest/download/ URLs. Keep prereleases out of the stable feed.

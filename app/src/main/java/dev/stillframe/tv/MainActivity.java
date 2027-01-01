@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private static final int MAX_IMPORTS = 20;
     private final Object importsLock = new Object();
     private WebView web;
+    private SoftwareUpdates updates;
     private final Map<String,String> appAccents=new java.util.HashMap<>();
     private WallpaperSources wallpaperSources;
     private ProtonVpnShortcut protonShortcut;
@@ -95,6 +96,9 @@ public class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         web = new WebView(this);
+        updates=new SoftwareUpdates(this, version -> {
+            if(web!=null)web.evaluateJavascript("window.updateAvailable && window.updateAvailable("+JSONObject.quote(version)+")",null);
+        });
         web.setBackgroundColor(Color.TRANSPARENT);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -158,6 +162,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        updates.resume();
         if(protonShortcut!=null)protonShortcut.resume();
         if(wallpaperSources!=null)wallpaperSources.resume();
         networkHandler.removeCallbacks(networkTick);
@@ -244,6 +249,7 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public void softwareUpdates(){runOnUiThread(updates::show);}
         @JavascriptInterface public String vpnProviderInfo(){return protonShortcut.providerState();}
         @JavascriptInterface public void chooseVpnProvider(){runOnUiThread(()->protonShortcut.chooseProvider());}
 
@@ -640,6 +646,7 @@ public class MainActivity extends Activity {
         if(wallpaperSources!=null)wallpaperSources.pause();
         cancelPendingHold();
         networkHandler.removeCallbacks(networkTick);
+        updates.pause();
         super.onPause();
     }
 
@@ -659,6 +666,7 @@ public class MainActivity extends Activity {
             web.destroy();
             web = null;
         }
+        updates.close();
         super.onDestroy();
     }
 }
