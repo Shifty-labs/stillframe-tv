@@ -25,4 +25,4 @@ Increase versionCode and versionName. Build and sign both release variants with 
 
     python3 scripts/release-feed.py DIRECTORY X.Y.Z "Short release notes"
 
-Attach both APKs and the generated full.json and lite.json to the same stable GitHub release tagged vX.Y.Z. Set it as latest only after uploading all four assets. Test both /releases/latest/download/ URLs. Keep prereleases out of the stable feed.
+Attach the two versioned APKs, their stable copies stillframe-full.apk and stillframe-lite.apk, and the generated full.json and lite.json to the same stable GitHub release tagged vX.Y.Z. Set it as latest only after uploading all six assets. Test all four /releases/latest/download/ URLs. Keep prereleases out of the stable feed.

@@ -33,8 +33,8 @@ Lite excludes the native video implementation, plugin API and Apple video trust 
 
 Download one APK from the [latest release](https://github.com/Shifty-labs/stillframe-tv/releases/latest):
 
-- **[Download Lite](https://github.com/Shifty-labs/stillframe-tv/releases/download/v0.32.0/stillframe-lite-0.32.0.apk)** — photos, gradients and icon packs; no video wallpaper plugins.
-- **[Download Full](https://github.com/Shifty-labs/stillframe-tv/releases/download/v0.32.0/stillframe-full-0.32.0.apk)** — includes local video wallpapers and compatible Overflight providers.
+- **[Download Lite](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-lite.apk)** — photos, gradients and icon packs; no video wallpaper plugins.
+- **[Download Full](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-full.apk)** — includes local video wallpapers and compatible Overflight providers.
 
 For Android TV / Google TV running Android 8.0 or newer; not Samsung Tizen or LG webOS. No source-code build is needed. Transfer the APK to your TV with USB or a file-transfer app, open it in a file manager, and allow that app to install unknown apps if prompted. You can revoke that permission afterwards. Alternatively install over ADB; see [step-by-step setup](docs/SETUP.md).
 
@@ -44,7 +44,7 @@ Open StillFrame and test app launching and your remote before making it Home. Ke
 
 ## Software updates
 
-If you use a public release older than 0.32.0, install the matching Full or Lite APK above once. Keep your existing installation and settings.
+If you use a public release older than 0.33.1, install the matching Full or Lite APK above once. Keep your existing installation and settings.
 
 Open **Settings → Software updates** to check now, review release notes or turn automatic checks off. While StillFrame is open, it checks GitHub Releases at startup and roughly every 12 hours when due. The request identifies the edition and exposes your network address to GitHub as with any HTTPS request. No wallpaper, app list or account information is sent. A dot appears on Settings when an update is available.
 
@@ -56,7 +56,7 @@ Choose **Install** to download a release. If Android asks, allow StillFrame to i
 
 ## Status
 
-Experimental development version **0.32.0**. The preceding Full implementation was tested on NVIDIA Shield with Android 11. Full and Lite have launched in an Android TV emulator. Lite 0.26 was also tested on a Sharp AQUOS running Android 14, including app launch, Home and user-reported standby/wake. The release-signed packages need wider device testing.
+Experimental development version **0.33.1**. The preceding Full implementation was tested on NVIDIA Shield with Android 11. Full and Lite have launched in an Android TV emulator. Lite 0.26 was also tested on a Sharp AQUOS running Android 14, including app launch, Home and user-reported standby/wake. The release-signed packages need wider device testing.
 
 The shareable source includes original CSS gradients instead of the personal installation's stock-photo collection. Use **Appearance → Download nature wallpapers** for three optional licensed photos, or import your own images through Appearance → Wallpaper gallery. Photos download only when requested and work offline afterwards. Both editions now request Internet permission; Lite still contains no video or Overflight implementation. See [nature photo credits](docs/NATURE-WALLPAPERS.md). Third-party icon packs, plugin APKs, aerial videos and account data are not bundled.
 

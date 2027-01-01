@@ -1,7 +1,9 @@
 package dev.stillframe.tv;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.text.format.DateFormat;
+import android.text.format.DateUtils;
+import java.util.Date;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -38,8 +40,10 @@ final class SoftwareUpdates {
     private final String pkg;
     private final PackageInfo installed;
     private JSONObject offer;
-    private boolean busy, visible, showResult, closed;
-    private AlertDialog dialog;
+    private boolean busy, visible, checking, closed, failed;
+    private UpdatePanel dialog;
+    private boolean onMain;
+    private static final int MINT=0xff90efd5, BLUE=0xffbfdfff, PEACH=0xffffc69e;
     private String status = "Not checked yet";
     private static final long INTERVAL = 12*60*60*1000L;
 
@@ -51,7 +55,7 @@ final class SoftwareUpdates {
         try {
             installed=host.getPackageManager().getPackageInfo(pkg,signatureFlags());
         } catch(PackageManager.NameNotFoundException e){throw new IllegalStateException(e);}
-        if(prefs.getLong("last",0)>0)status="Last check found no newer release";
+        if(prefs.getLong("last",0)>0)status="Up to date";
         try {
             String saved=prefs.getString("offer",null);
             if(saved!=null) offer=validate(new JSONObject(saved));
@@ -80,44 +84,64 @@ final class SoftwareUpdates {
             if(!visible||closed)return;
             publish();
             long elapsed=System.currentTimeMillis()-prefs.getLong("last",0);
-            if(automatic()&&!busy&&(elapsed<0||elapsed>=INTERVAL))check(false);
+            if(automatic()&&!busy&&(elapsed<0||elapsed>=INTERVAL))check();
             ui.postDelayed(this,60*60*1000L);
         }
     };
     void resume(){visible=true;ui.removeCallbacks(timer);ui.postDelayed(timer,3000);}
     void pause(){visible=false;ui.removeCallbacks(timer);}
     void close(){closed=true;pause();worker.shutdownNow();if(dialog!=null)dialog.dismiss();}
-    void show(){
+    private String lastCheck(){
+        long last=prefs.getLong("last",0);
+        if(last==0)return "Never";
+        Date date=new Date(last);
+        return DateUtils.isToday(last)?"Today, "+DateFormat.getTimeFormat(host).format(date)
+                :DateFormat.getMediumDateFormat(host).format(date);
+    }
+    void show(){showMain(false);}
+    private void showMain(boolean focusToggle){
         if(!visible||closed)return;
-        if(busy){showResult=true;toast(status);return;}
+        if(busy&&!checking){toast("Preparing the update…");return;}
         if(dialog!=null)dialog.dismiss();
-        String title="Software updates · "+installed.versionName;
-        String description=offer==null?status:"Version "+offer.optString("version")+" available";
-        String toggle="Automatic checks · "+(automatic()?"On":"Off");
-        String[] options=offer==null?new String[]{"Check now",toggle,"Close"}:
-                new String[]{"What’s new","Install "+offer.optString("version"),"Check now",toggle,"Close"};
-        dialog=new AlertDialog.Builder(host).setTitle(title+"\n"+description)
-                .setItems(options,(d,index)->{
-                    if(options[index].startsWith("Install"))install();
-                    else if("What’s new".equals(options[index])){
-                        dialog=new AlertDialog.Builder(host).setTitle("What’s new")
-                            .setMessage(offer.optString("notes")).setPositiveButton("Back",(a,b)->ui.post(this::show)).show();
-                    }
-                    else if("Check now".equals(options[index]))check(true);
-                    else if(toggle.equals(options[index])){
-                        prefs.edit().putBoolean("automatic",!automatic()).apply();
-                        ui.post(this::show);
-                    }
-                }).show();
+        String next=offer==null?null:offer.optString("version");
+        String state=checking?"Checking for updates…":failed?"Check failed · Try again":next!=null?"Update available":status;
+        UpdatePanel panel=new UpdatePanel(host,"Software updates",state,
+                checking?BLUE:failed?PEACH:next!=null||"Up to date".equals(status)?MINT:BLUE);
+        onMain=true;
+        dialog=panel;
+        panel.versions(installed.versionName,next,lastCheck());
+        panel.automatic(automatic(),()->{
+            prefs.edit().putBoolean("automatic",!automatic()).apply();
+            showMain(true);
+        },focusToggle);
+        if(!checking){
+            if(next!=null){
+                panel.action("Install",true,this::install);
+                panel.action("What’s new",false,this::notes);
+            }
+            panel.action("Check now",next==null,this::check);
+        }
+        panel.action("Close",false,panel::dismiss);
+        panel.present();
+    }
+    private void notes(){
+        onMain=false;
+        dialog.dismiss();
+        UpdatePanel panel=new UpdatePanel(host,"What’s new","StillFrame "+offer.optString("version"),MINT);
+        dialog=panel;
+        String body=offer.optString("notes").trim();
+        panel.message(body.isEmpty()?"No release notes for this version.":body,true);
+        panel.action("Back",true,this::show);
+        panel.setOnCancelListener(d->show());
+        panel.present();
     }
     private void toast(String message){
         if(visible&&!closed)Toast.makeText(host,message,Toast.LENGTH_LONG).show();
     }
-    private void check(boolean manual){
-        showResult|=manual;
+    private void check(){
         if(busy)return;
-        busy=true;status="Checking for updates…";
-        if(manual)toast(status);
+        busy=checking=true;
+        refreshMain();
         worker.execute(()->{
             try {
                 JSONObject next=validate(new JSONObject(new String(new UpdateFeed(host).metadata(),StandardCharsets.UTF_8)));
@@ -126,6 +150,7 @@ final class SoftwareUpdates {
                     offer=next;
                     prefs.edit().putString("offer",next==null?null:next.toString())
                         .putLong("last",System.currentTimeMillis()).apply();
+                    failed=false;
                     status=next==null?"Up to date":"Update available";
                     android.util.Log.i("StillFrameUpdates",status);
                     publish();
@@ -133,17 +158,18 @@ final class SoftwareUpdates {
                 });
             }catch(Exception e){
                 ui.post(()->{
-                    status="Could not check for updates. Try again later.";
-                    if(showResult)toast(status);
+                    failed=true;
                     finishCheck();
                 });
             }
         });
     }
     private void finishCheck(){
-        busy=false;
-        if(showResult)show();
-        showResult=false;
+        busy=checking=false;
+        refreshMain();
+    }
+    private void refreshMain(){
+        if(onMain&&dialog!=null&&dialog.isShowing())show();
     }
     private void install(){
         if(!host.getPackageManager().canRequestPackageInstalls()){
@@ -154,27 +180,51 @@ final class SoftwareUpdates {
             return;
         }
         final JSONObject selected=offer;
-        busy=true;status="Downloading and verifying the update…";toast(status);
+        busy=true;
+        onMain=false;
+        dialog.dismiss();
+        UpdatePanel progress=new UpdatePanel(host,"Software updates","Downloading and verifying…",BLUE);
+        dialog=progress;
+        progress.versions(installed.versionName,selected.optString("version"),lastCheck());
+        progress.action("Cancel",true,progress::cancel);
+        progress.present();
         worker.execute(()->{
             try{
                 byte[] data=new UpdateFeed(host).apk(selected.getString("version"));
                 verify(data,selected);
                 ui.post(()->{
-                    if(closed||!visible){busy=false;return;}
+                    boolean proceed=visible&&!closed&&progress.isShowing();
+                    progress.dismiss();
+                    if(!proceed){busy=false;return;}
                     askToInstall(data,selected.optString("version"));
                 });
-            }catch(Exception e){ui.post(()->{busy=false;toast("Update could not be downloaded or verified. Check again.");});}
+            }catch(Exception e){
+                ui.post(()->{
+                    busy=false;
+                    if(!progress.isShowing())return;
+                    progress.dismiss();
+                    show();
+                    toast("Update could not be downloaded or verified. Check again.");
+                });
+            }
         });
     }
     private void askToInstall(byte[] data,String version){
-        dialog=new AlertDialog.Builder(host).setTitle("Install StillFrame "+version+"?")
-            .setMessage("Android will ask you to confirm. Your settings will be kept.")
-            .setNegativeButton("Cancel",(d,w)->busy=false)
-            .setOnCancelListener(d->busy=false)
-            .setPositiveButton("Continue",(d,w)->worker.execute(()->{
+        UpdatePanel panel=new UpdatePanel(host,"Install update?","Download verified",MINT);
+        dialog=panel;
+        panel.versions(installed.versionName,version,lastCheck());
+        panel.message("Android will ask you to confirm. Your settings will be kept.",false);
+        panel.setOnCancelListener(d->{busy=false;show();});
+        panel.setOnDismissListener(d->{if(dialog==panel)dialog=null;});
+        panel.action("Continue",true,()->{
+            panel.dismiss();
+            worker.execute(()->{
                 try{submit(data);}catch(Exception e){ui.post(()->toast("Android could not open the installer."));}
                 finally{ui.post(()->busy=false);}
-            })).show();
+            });
+        });
+        panel.action("Cancel",false,panel::cancel);
+        panel.present();
     }
     private void verify(byte[] data,JSONObject selected) throws Exception {
         StringBuilder digest=new StringBuilder();

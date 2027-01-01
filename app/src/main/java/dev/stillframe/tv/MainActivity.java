@@ -96,6 +96,10 @@ public class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         web = new WebView(this);
+        // Keep Android from flashing page scrollbars when Home regains focus.
+        web.setHorizontalScrollBarEnabled(false);
+        web.setVerticalScrollBarEnabled(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         updates=new SoftwareUpdates(this, version -> {
             if(web!=null)web.evaluateJavascript("window.updateAvailable && window.updateAvailable("+JSONObject.quote(version)+")",null);
         });

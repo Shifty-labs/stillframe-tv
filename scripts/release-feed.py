@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -25,3 +26,5 @@ for edition, suffix in [('full',''),('lite','.lite')]:
     release=dict(package=pkg,code=int(code),version=name,notes=args.notes,
                  sha256=hashlib.sha256(apk.read_bytes()).hexdigest())
     (args.directory/f'{edition}.json').write_text(json.dumps(release,indent=2)+'\n')
+    # Keep the same download address for TV remotes across releases.
+    shutil.copyfile(apk,args.directory/f'stillframe-{edition}.apk')
