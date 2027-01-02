@@ -7,9 +7,9 @@
 | Full | Photos, local video and compatible video providers | [6217418](https://aftv.news/6217418+) | [Full APK](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-full.apk) |
 | Lite | Photos and gradients | [1408837](https://aftv.news/1408837+) | [Lite APK](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-lite.apk) |
 
-Check **Settings → My Fire TV → About**. Starting with 0.34.0 both editions support Android 7.1, the Android version behind Fire OS 6. Fire OS 5 and Vega OS are unsupported. See [Amazon’s device list](https://developer.amazon.com/docs/fire-tv/fire-os-overview).
+Check **Settings → My Fire TV → About**. Starting with 0.34.0, both editions support Android 7.1, the Android version behind Fire OS 6. Fire OS 5 and Vega OS are unsupported. See [Amazon’s device list](https://developer.amazon.com/docs/fire-tv/fire-os-overview).
 
-Lite has been tested on a first-generation Fire TV Stick 4K with Fire OS 6.7.1.1. Full has been tested on an Android 7.1 TV emulator. Performance, available file pickers and video formats depend on the device.
+Both Full and Lite have been tested on a first-generation Fire TV Stick 4K running Fire OS 6.7.1.1. Performance, available file pickers and video formats depend on the device.
 
 ## Install using just the Fire TV remote
 
