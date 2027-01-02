@@ -59,10 +59,6 @@ Open **Settings → Software updates** to check now, review release notes or tur
 
 Choose **Install** to download a release. If Android asks, allow StillFrame to install unknown apps, return and choose Install again. StillFrame checks the file checksum, package name, newer version and signing identity before handing off to Android. Confirm the update on the TV. You can revoke the installation permission afterwards. If your TV blocks in-app installation, use the manual APK instructions above.
 
-## Optional family wallpaper pack
-
-[Download Family Adventures — four wallpapers](https://github.com/Shifty-labs/stillframe-tv/releases/download/v0.29.0/stillframe-family-adventures-v1.zip): Roblox-inspired Rainbow Adventure, Minecraft-inspired Cherry Adventure, 99 Nights-inspired Cozy Forest and Fortnite-inspired Island Adventure. Unofficial AI-generated fan art, supplied separately from the app. Unzip and import the JPGs through **Settings → Appearance → Wallpaper gallery** using a compatible TV file picker. Works offline in Full and Lite. Game names and characters belong to their respective owners; no endorsement is implied.
-
 ## Status
 
 Both editions of **0.34.0** support Android 7.1. Full and Lite have been tested on a first-generation Fire TV Stick 4K running Fire OS 6.7.1.1. The preceding Full implementation was tested on NVIDIA Shield with Android 11. Full and Lite have launched in an Android TV emulator. Lite 0.26 was also tested on a Sharp AQUOS running Android 14, including app launch, Home and user-reported standby/wake. The release-signed packages need wider device testing.
