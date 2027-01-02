@@ -4,12 +4,10 @@ import android.app.Activity;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import java.util.Date;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.net.Uri;
@@ -22,7 +20,6 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
@@ -219,7 +216,7 @@ final class SoftwareUpdates {
         panel.action("Continue",true,()->{
             panel.dismiss();
             worker.execute(()->{
-                try{submit(data);}catch(Exception e){ui.post(()->toast("Android could not open the installer."));}
+                try{UpdateResult.submit(host,pkg,data);}catch(Exception e){ui.post(()->toast("Android could not open the installer."));}
                 finally{ui.post(()->busy=false);}
             });
         });
@@ -240,22 +237,5 @@ final class SoftwareUpdates {
                signers(installed)==null||signers(installed).length==0||
                !Arrays.equals(signers(installed),signers(next)))throw new IOException("Wrong release");
         }finally{tmp.delete();}
-    }
-    private void submit(byte[] bytes) throws Exception {
-        PackageInstaller installer=host.getPackageManager().getPackageInstaller();
-        PackageInstaller.SessionParams params=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        params.setAppPackageName(pkg);
-        params.setSize(bytes.length);
-        if(Build.VERSION.SDK_INT>=31)params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
-        int id=installer.createSession(params);
-        try(PackageInstaller.Session session=installer.openSession(id)){
-            try(OutputStream out=session.openWrite("base.apk",0,bytes.length)){
-                out.write(bytes);session.fsync(out);
-            }
-            Intent callback=new Intent(host,UpdateResult.class);
-            int flags=PendingIntent.FLAG_UPDATE_CURRENT;
-            if(Build.VERSION.SDK_INT>=31)flags|=PendingIntent.FLAG_MUTABLE;
-            session.commit(PendingIntent.getBroadcast(host,id,callback,flags).getIntentSender());
-        }catch(Exception e){installer.abandonSession(id);throw e;}
     }
 }

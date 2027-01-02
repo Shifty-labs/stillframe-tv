@@ -91,6 +91,19 @@ final class UpdatePanel extends Dialog {
         block.addView(number,-1,px(32));
         row.addView(block,new LinearLayout.LayoutParams(0,-1,1));
     }
+    void guide(String body){
+        LinearLayout row=stack(true);
+        TextView instructions=text(body,16,WHITE);
+        instructions.setLineSpacing(px(3),1);
+        instructions.setPadding(0,0,px(20),0);
+        row.addView(instructions,new LinearLayout.LayoutParams(0,-2,1));
+        ImageView code=new ImageView(host);
+        code.setImageResource(R.drawable.home_setup_qr);
+        code.setContentDescription("Home on Fire setup instructions on GitHub");
+        row.addView(code,px(152),px(152));
+        content.addView(row,-1,-2);
+        gap(20);
+    }
     void message(String body,boolean scroll){
         TextView t=text(body,16,WHITE);
         t.setLineSpacing(px(3),1);

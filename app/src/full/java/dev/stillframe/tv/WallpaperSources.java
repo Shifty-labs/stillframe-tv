@@ -11,6 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 import org.json.JSONObject;
 import java.util.*;
+import java.io.*;
 import java.util.concurrent.*;
 import tv.projectivy.plugin.wallpaperprovider.api.*;
 
@@ -29,7 +30,7 @@ final class WallpaperSources {
     private ServiceConnection connection;
     private boolean active,visible,fetching,destroyed;
     private volatile boolean workerBusy;
-    private int generation,index,errors;
+    private int generation,index,errors,selection;
     private AlertDialog dialog;
     private Runnable bindTimeout;
     private final Runnable releaseAfterPause=this::releaseBackground;
@@ -89,7 +90,7 @@ final class WallpaperSources {
         dialog=new AlertDialog.Builder(activity).setTitle("Wallpaper source")
             .setItems(options,(d,n)->{
                 if(n==0){photos();return;}
-                if(n==1){Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("video/*").addCategory(Intent.CATEGORY_OPENABLE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);try{activity.startActivityForResult(intent,PICK_VIDEO);}catch(Exception e){message("No video file picker is available");}return;}
+                if(n==1){chooseLocalVideo();return;}
                 ResolveInfo info=providers.get(n-2);ServiceInfo service=info.serviceInfo;
                 dialog=new AlertDialog.Builder(activity).setTitle("Enable video wallpapers?")
                     .setMessage("Streams muted videos from "+options[n]+". Streaming uses internet data. The selected photo stays as a fallback.")
@@ -97,7 +98,25 @@ final class WallpaperSources {
                     .setNegativeButton("Cancel",null).show();
             }).setNegativeButton("Cancel",null).create();dialog.show();
     }
+    private void chooseLocalVideo(){
+        Intent open=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("video/*")
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try{activity.startActivityForResult(open,PICK_VIDEO);return;}
+        catch(ActivityNotFoundException|SecurityException unavailable){
+            // Some TV systems only expose third-party file managers.
+            Intent pick=new Intent(Intent.ACTION_GET_CONTENT).setType("video/*")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try{activity.startActivityForResult(pick,PICK_VIDEO);}
+            catch(ActivityNotFoundException|SecurityException missing){
+                message("Install a video file picker or choose a wallpaper provider.");
+            }
+        }
+    }
+    private File localCopy(){return new File(activity.getFilesDir(),"wallpaper-video.mp4");}
     void photos(){
+        selection++;
+        localCopy().delete();
         generation++;source="photos";label="Photos";title="";prefs.edit().putString("wallpaperSource",source).apply();playlist.clear();unbind();player.clear();publish();
     }
     boolean result(int request,int result,Intent data){
@@ -105,18 +124,61 @@ final class WallpaperSources {
         if(result!=Activity.RESULT_OK||data==null||data.getData()==null)return true;
         Uri uri=data.getData();
         if(!"content".equals(uri.getScheme())){message("Choose a video from device storage or USB");return true;}
+        int requestId=++selection;
         try{
             activity.getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            generation++;unbind();playlist.clear();source="local";label="Local video";
-            prefs.edit().putString("wallpaperSource",source).putString("wallpaperVideoUri",uri.toString()).apply();playLocal();
-        }catch(Exception e){message("Could not keep access to this video. Try a different storage location.");}
+            useLocal(uri);
+            localCopy().delete();
+        }catch(SecurityException|IllegalArgumentException temporary){
+            // GET_CONTENT only grants temporary access. Ask before keeping a private copy.
+            dialog=new AlertDialog.Builder(activity).setTitle("Save video wallpaper?")
+                    .setMessage("This file manager only grants temporary access. Keep a copy in StillFrame (up to 128 MB) until you change the source?")
+                    .setPositiveButton("Save",(d,w)->copyVideo(uri,requestId))
+                    .setNegativeButton("Cancel",null).show();
+        }
         return true;
+    }
+    private void useLocal(Uri uri){
+        generation++;unbind();playlist.clear();source="local";label="Local video";
+        prefs.edit().putString("wallpaperSource",source).putString("wallpaperVideoUri",uri.toString()).apply();
+        if(active)playLocal();
+    }
+    private void copyVideo(Uri uri,int requestId){
+        message("Saving video wallpaper…");
+        worker.execute(()->{
+            File partial=null;
+            try{
+                partial=File.createTempFile("wallpaper-", ".tmp",activity.getFilesDir());
+                long limit=Math.min(128L*1024*1024,partial.getUsableSpace()-32L*1024*1024);
+                try(InputStream in=activity.getContentResolver().openInputStream(uri);
+                    OutputStream out=new FileOutputStream(partial)){
+                    if(in==null)throw new IOException();
+                    byte[] buffer=new byte[65536];
+                    int count;
+                    while((count=in.read(buffer))!=-1){
+                        if((limit-=count)<0||Thread.currentThread().isInterrupted())throw new IOException();
+                        out.write(buffer,0,count);
+                    }
+                }
+                if(partial.length()==0)throw new IOException();
+                File complete=partial;
+                handler.post(()->{
+                    if(destroyed||selection!=requestId){complete.delete();return;}
+                    if(complete.renameTo(localCopy()))useLocal(Uri.fromFile(localCopy()));
+                    else{complete.delete();message("Could not save the video.");}
+                });
+            }catch(Exception failure){
+                if(partial!=null)partial.delete();
+                handler.post(()->{if(!destroyed&&selection==requestId)message("Check free space and choose a readable video under 128 MB.");});
+            }
+        });
     }
     private void playLocal(){
         String saved=prefs.getString("wallpaperVideoUri","");if(saved.isEmpty())return;
         title="Local video";player.set(Uri.parse(saved),true);publish();
     }
     private void select(ComponentName component,String name){
+        selection++;localCopy().delete();
         generation++;unbind();player.clear();playlist.clear();source=component.flattenToString();label=name;errors=0;
         prefs.edit().putString("wallpaperSource",source).apply();load(component);publish();
     }

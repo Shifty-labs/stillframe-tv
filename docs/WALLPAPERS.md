@@ -5,7 +5,7 @@ Both editions support gradients, imported photos, favourites and rotation. Appea
 Full adds Appearance → Wallpaper source:
 
 - Photos displays the selected gradient/image.
-- Local video retains read access to one chosen video on storage or USB. Moving or deleting the file can break playback.
+- Local video retains read access to one chosen video on storage or USB. Moving or deleting the file can break playback. If the picker offers temporary access only, StillFrame asks before saving a private copy (up to 128 MB). Changing the wallpaper source removes the copy.
 - Stillframe: Overflight appears when the separate Overflight plugin is installed.
 
 Videos are muted and centre-cropped behind the clock/icons. The decoder is released on pause and recreated on resume. A failed startup reveals the selected photo. Provider playlists shuffle when loaded and advance at clip completion; Next video wallpaper skips manually. Selecting a gallery image returns to photos.

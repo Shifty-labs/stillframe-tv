@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId 'dev.stillframe.tv'
-        minSdk 26
+        minSdk 25
         targetSdk 34
-        versionCode 40
-        versionName "0.33.3"
+        versionCode 41
+        versionName "0.34.0"
     }
     flavorDimensions 'edition'
     productFlavors {
@@ -21,7 +21,6 @@ android {
             buildConfigField 'boolean', 'HAS_VIDEO_WALLPAPERS', 'true'
         }
         lite {
-            minSdk 25
             dimension 'edition'
             applicationIdSuffix '.lite'
             buildConfigField 'boolean', 'HAS_VIDEO_WALLPAPERS', 'false'

@@ -22,8 +22,13 @@ final class UpdateFeed {
     byte[] apk(String version) throws Exception {
         return get("download/v"+version+"/stillframe-"+edition+"-"+version+".apk",64*1024*1024);
     }
+    static byte[] homeOnFire() throws Exception {
+        return download(new URL("https://github.com/toolicious/home-on-fire/releases/download/v1.5.2-dev02/home-on-fire.apk"), 4*1024*1024);
+    }
     private byte[] get(String path,int limit) throws Exception {
-        URL url=new URL(RELEASES+path);
+        return download(new URL(RELEASES+path),limit);
+    }
+    private static byte[] download(URL url,int limit) throws Exception {
         for(int i=0;i<5;i++){
             if(!"https".equals(url.getProtocol())||url.getUserInfo()!=null||
                 !(url.getHost().equals("github.com")||url.getHost().equals("release-assets.githubusercontent.com")||

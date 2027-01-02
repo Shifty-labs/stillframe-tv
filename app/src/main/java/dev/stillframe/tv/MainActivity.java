@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
     private final Object importsLock = new Object();
     private WebView web;
     private SoftwareUpdates updates;
+    private HomeButtonSetup homeSetup;
     private final Map<String,String> appAccents=new java.util.HashMap<>();
     private WallpaperSources wallpaperSources;
     private ProtonVpnShortcut protonShortcut;
@@ -100,6 +101,7 @@ public class MainActivity extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setVerticalScrollBarEnabled(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        if(isFireTV())homeSetup=new HomeButtonSetup(this);
         updates=new SoftwareUpdates(this, version -> {
             if(web!=null)web.evaluateJavascript("window.updateAvailable && window.updateAvailable("+JSONObject.quote(version)+")",null);
         });
@@ -270,6 +272,9 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public void homeButtonSetup(){
+            if(homeSetup!=null)runOnUiThread(homeSetup::show);
+        }
         @JavascriptInterface public void softwareUpdates(){runOnUiThread(updates::show);}
         @JavascriptInterface public String vpnProviderInfo(){return protonShortcut.providerState();}
         @JavascriptInterface public void chooseVpnProvider(){runOnUiThread(()->protonShortcut.chooseProvider());}
@@ -691,6 +696,7 @@ public class MainActivity extends Activity {
             web.destroy();
             web = null;
         }
+        if(homeSetup!=null)homeSetup.close();
         updates.close();
         super.onDestroy();
     }

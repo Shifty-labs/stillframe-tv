@@ -45,7 +45,7 @@ Download one APK from the [latest release](https://github.com/Shifty-labs/stillf
 - **[Download Lite](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-lite.apk)** — photos, gradients and icon packs; no video wallpaper plugins.
 - **[Download Full](https://github.com/Shifty-labs/stillframe-tv/releases/latest/download/stillframe-full.apk)** — includes local video wallpapers and compatible Overflight providers.
 
-Lite requires Android 7.1 or newer and Full requires Android 8.0 or newer. On Fire OS 6, use **Lite**. See the [Fire TV guide](docs/FIRE-TV.md). Samsung Tizen, LG webOS and Vega OS are unsupported. No source-code build is needed. Transfer the APK to your TV with USB or a file-transfer app, open it in a file manager, and allow that app to install unknown apps if prompted. You can revoke that permission afterwards. Alternatively install over ADB; see [step-by-step setup](docs/SETUP.md).
+Starting with 0.34.0, both editions support Android 7.1 or newer. On Fire TV, **Settings → Home button setup** offers an optional third-party helper. See the [Fire TV guide](docs/FIRE-TV.md). Samsung Tizen, LG webOS and Vega OS are unsupported. No source-code build is needed. Transfer the APK to your TV with USB or a file-transfer app, open it in a file manager, and allow that app to install unknown apps if prompted. You can revoke that permission afterwards. Alternatively install over ADB; see [step-by-step setup](docs/SETUP.md).
 
 Open StillFrame and test app launching and your remote before making it Home. Keep the original TV launcher installed for recovery. Full's third-party wallpaper plugin and videos are separate downloads.
 
@@ -65,7 +65,7 @@ Choose **Install** to download a release. If Android asks, allow StillFrame to i
 
 ## Status
 
-Current releases are **Lite 0.33.3** and **Full 0.33.2**. The preceding Full implementation was tested on NVIDIA Shield with Android 11. Full and Lite have launched in an Android TV emulator. Lite 0.26 was also tested on a Sharp AQUOS running Android 14, including app launch, Home and user-reported standby/wake. The release-signed packages need wider device testing.
+Version **0.34.0** supports Android 7.1 in both editions. The preceding Full implementation was tested on NVIDIA Shield with Android 11. Full and Lite have launched in an Android TV emulator. Lite 0.26 was also tested on a Sharp AQUOS running Android 14, including app launch, Home and user-reported standby/wake. The release-signed packages need wider device testing.
 
 The shareable source includes original CSS gradients instead of the personal installation's stock-photo collection. Use **Appearance → Download nature wallpapers** for three optional licensed photos, or import your own images through Appearance → Wallpaper gallery. Photos download only when requested and work offline afterwards. Both editions now request Internet permission; Lite still contains no video or Overflight implementation. See [nature photo credits](docs/NATURE-WALLPAPERS.md). Third-party icon packs, plugin APKs, aerial videos and account data are not bundled.
 

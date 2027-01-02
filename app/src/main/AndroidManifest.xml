@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Discover only activities explicitly advertising a TV or regular launcher. -->
     <queries>
+        <package android:name="io.github.toolicious.homeonfire" />
         <intent><action android:name="android.appwidget.action.APPWIDGET_BIND" /></intent>
         <intent><action android:name="android.net.VpnService" /></intent>
         <package android:name="ch.protonvpn.android" />
